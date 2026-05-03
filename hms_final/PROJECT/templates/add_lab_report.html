@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Add Lab Report{% endblock title %}
+{% block body %}
+<div class="container mt-4">
+{% with messages=get_flashed_messages(with_categories=true) %}
+{% if messages %}{% for category, message in messages %}
+<div class="alert alert-{{category}} alert-dismissible fade show" role="alert">
+  {{message}}
+  <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+</div>
+{% endfor %}{% endif %}{% endwith %}
+
+<div class="row">
+<div class="col-md-3"></div>
+<div class="col-md-6">
+<h4 class="text-center text-white bg-dark p-2">Add Lab Report</h4><br>
+<form action="/labreports/add" method="POST" class="jumbotron">
+  <div class="form-group">
+    <label>Patient</label>
+    <select name="patient_id" class="form-control" required>
+      <option value="">-- Select Patient --</option>
+      {% for p in patients %}
+      <option value="{{p.pid}}">{{p.name}} ({{p.email}})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Test</label>
+    <select name="test_id" class="form-control" required>
+      <option value="">-- Select Test --</option>
+      {% for t in tests %}
+      <option value="{{t.test_id}}">{{t.test_name}}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Result</label>
+    <textarea name="result" class="form-control" rows="3" placeholder="Enter test result..." required></textarea>
+  </div>
+  <div class="form-group">
+    <label>Report Date</label>
+    <input type="date" name="report_date" class="form-control" required>
+  </div>
+  <button type="submit" class="btn btn-dark btn-block">Save Report</button>
+  <a href="/labreports" class="btn btn-secondary btn-block mt-2">Cancel</a>
+</form>
+</div>
+<div class="col-md-3"></div>
+</div>
+</div>
+{% endblock body %}

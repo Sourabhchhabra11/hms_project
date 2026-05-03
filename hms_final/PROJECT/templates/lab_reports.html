@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Lab Reports{% endblock title %}
+{% block body %}
+<div class="container mt-4">
+{% with messages=get_flashed_messages(with_categories=true) %}
+{% if messages %}{% for category, message in messages %}
+<div class="alert alert-{{category}} alert-dismissible fade show" role="alert">
+  {{message}}
+  <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+</div>
+{% endfor %}{% endif %}{% endwith %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Lab Reports</h3>
+  {% if current_user.usertype == "Doctor" %}
+  <a href="/labreports/add" class="btn btn-dark">+ Add Report</a>
+  {% endif %}
+</div>
+<table class="table table-bordered table-hover">
+  <thead class="thead-dark">
+    <tr><th>ID</th><th>Patient</th><th>Test</th><th>Result</th><th>Date</th></tr>
+  </thead>
+  <tbody>
+  {% for r in reports %}
+  <tr>
+    <td>{{r.report_id}}</td>
+    <td>{{r.patient.name}}</td>
+    <td>{{r.lab_test.test_name}}</td>
+    <td>{{r.result}}</td>
+    <td>{{r.report_date}}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="text-center text-muted">No lab reports found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock body %}

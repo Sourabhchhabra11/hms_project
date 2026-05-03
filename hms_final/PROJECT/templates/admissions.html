@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Admissions{% endblock title %}
+{% block body %}
+<div class="container mt-4">
+
+{% with messages=get_flashed_messages(with_categories=true) %}
+{% if messages %}{% for category, message in messages %}
+<div class="alert alert-{{category}} alert-dismissible fade show" role="alert">
+  {{message}}
+  <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+</div>
+{% endfor %}{% endif %}{% endwith %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Admissions</h3>
+  <a href="/admissions/add" class="btn btn-dark">+ New Admission</a>
+</div>
+
+<table class="table table-bordered table-hover">
+  <thead class="thead-dark">
+    <tr>
+      <th>ID</th>
+      <th>Patient</th>
+      <th>Ward</th>
+      <th>Room</th>
+      <th>Admit Date</th>
+      <th>Discharge Date</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for a in admissions %}
+  <tr>
+    <td>{{ a.admission_id }}</td>
+    <td>{{ a.patient.name }}</td>
+    <td>{{ a.bed.ward_name }}</td>
+    <td>{{ a.bed.room_no }}</td>
+    <td>{{ a.admit_date }}</td>
+    <td>{{ a.discharge_date if a.discharge_date else "—" }}</td>
+    <td>
+      {% if not a.discharge_date %}
+        <span class="badge badge-warning">Under Observation</span>
+        <form action="/admissions/discharge/{{ a.admission_id }}"
+              method="POST" style="display:inline; margin-left:5px;">
+          <button class="btn btn-sm btn-danger"
+                  onclick="return confirm('Confirm discharge?')">
+            Discharge
+          </button>
+        </form>
+
+      {% elif a.discharge_date > today %}
+        <span class="badge badge-info">Scheduled Discharge</span>
+
+      {% else %}
+        <span class="badge badge-success">Discharged</span>
+
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr>
+    <td colspan="7" class="text-center text-muted">No admissions yet.</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock body %}

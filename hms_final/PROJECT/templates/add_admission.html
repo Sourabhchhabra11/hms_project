@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Admit Patient{% endblock title %}
+{% block body %}
+<div class="container mt-4">
+{% with messages=get_flashed_messages(with_categories=true) %}
+{% if messages %}{% for category, message in messages %}
+<div class="alert alert-{{category}} alert-dismissible fade show" role="alert">
+  {{message}}
+  <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+</div>
+{% endfor %}{% endif %}{% endwith %}
+
+<div class="row">
+<div class="col-md-3"></div>
+<div class="col-md-6">
+<h4 class="text-center text-white bg-dark p-2">Admit Patient</h4><br>
+<form action="/admissions/add" method="POST" class="jumbotron">
+  <div class="form-group">
+    <label>Patient</label>
+    <select name="patient_id" class="form-control" required>
+      <option value="">-- Select Patient --</option>
+      {% for p in patients %}
+      <option value="{{p.pid}}">{{p.name}} ({{p.email}})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Available Bed</label>
+    <select name="bed_id" class="form-control" required>
+      <option value="">-- Select Bed --</option>
+      {% for b in beds %}
+      <option value="{{b.bed_id}}">{{b.ward_name}} — Room {{b.room_no}} ({{b.bed_type}})</option>
+      {% else %}
+      <option disabled>No beds available</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Admit Date</label>
+    <input type="date" name="admit_date" class="form-control" required>
+  </div>
+  <div class="form-group">
+    <label>Expected Discharge Date <small class="text-muted">(optional)</small></label>
+    <input type="date" name="discharge_date" class="form-control">
+  </div>
+  <button type="submit" class="btn btn-dark btn-block">Admit Patient</button>
+  <a href="/admissions" class="btn btn-secondary btn-block mt-2">Cancel</a>
+</form>
+</div>
+<div class="col-md-3"></div>
+</div>
+</div>
+{% endblock body %}

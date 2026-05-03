@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Medicine Inventory{% endblock title %}
+{% block body %}
+<div class="container mt-4">
+{% with messages=get_flashed_messages(with_categories=true) %}
+{% if messages %}{% for category, message in messages %}
+<div class="alert alert-{{category}} alert-dismissible fade show" role="alert">
+  {{message}}
+  <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+</div>
+{% endfor %}{% endif %}{% endwith %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Medicine Inventory</h3>
+  <a href="/medicines/add" class="btn btn-dark">+ Add Medicine</a>
+</div>
+<table class="table table-bordered table-hover">
+  <thead class="thead-dark">
+    <tr><th>ID</th><th>Name</th><th>Category</th><th>Qty</th><th>Unit Price (₹)</th><th>Reorder Level</th><th>Stock</th></tr>
+  </thead>
+  <tbody>
+  {% for m in medicines %}
+  <tr>
+    <td>{{m.med_id}}</td>
+    <td>{{m.name}}</td>
+    <td>{{m.category}}</td>
+    <td>{{m.quantity}}</td>
+    <td>{{m.unit_price}}</td>
+    <td>{{m.reorder_level}}</td>
+    <td>
+      {% if m.quantity <= m.reorder_level %}
+        <span class="badge badge-danger">Low Stock</span>
+      {% else %}
+        <span class="badge badge-success">In Stock</span>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7" class="text-center text-muted">No medicines added yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock body %}

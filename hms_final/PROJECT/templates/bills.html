@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Billing{% endblock title %}
+{% block body %}
+<div class="container mt-4">
+{% with messages=get_flashed_messages(with_categories=true) %}
+{% if messages %}{% for category, message in messages %}
+<div class="alert alert-{{category}} alert-dismissible fade show" role="alert">
+  {{message}}
+  <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+</div>
+{% endfor %}{% endif %}{% endwith %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Bills</h3>
+  {% if current_user.usertype == "Doctor" %}
+  <a href="/bills/add" class="btn btn-dark">+ Generate Bill</a>
+  {% endif %}
+</div>
+<table class="table table-bordered table-hover">
+  <thead class="thead-dark">
+    <tr><th>Bill ID</th><th>Patient</th><th>Consult (₹)</th><th>Bed (₹)</th><th>Medicine (₹)</th><th>Lab (₹)</th><th>Total (₹)</th><th>Action</th></tr>
+  </thead>
+  <tbody>
+  {% for b in bills %}
+  <tr>
+    <td>{{b.bill_id}}</td>
+    <td>{{b.patient.name}}</td>
+    <td>{{b.consult_fee}}</td>
+    <td>{{b.bed_charge}}</td>
+    <td>{{b.med_charge}}</td>
+    <td>{{b.lab_charge}}</td>
+    <td><strong>{{b.total}}</strong></td>
+    <td><a href="/bills/view/{{b.bill_id}}" class="btn btn-sm btn-info">View Receipt</a></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="text-center text-muted">No bills generated yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock body %}
