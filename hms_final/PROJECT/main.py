@@ -4,9 +4,13 @@ from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import login_user, logout_user, login_manager, LoginManager
 from flask_login import login_required, current_user
-from flask_mail import Mail, Message                          # ← NEW
+from flask_mail import Mail, Message
+from dotenv import load_dotenv
+import os
 import json
 from datetime import date
+
+load_dotenv()
 
 # MY db connection
 local_server = True
@@ -14,16 +18,16 @@ app = Flask(__name__)
 app.secret_key = 'hmsprojects'
 
 # ============================================================
-#   MAIL CONFIGURATION                                ← NEW
+#   MAIL CONFIGURATION  (credentials loaded from .env)
 # ============================================================
 app.config['MAIL_SERVER']         = 'smtp.gmail.com'
 app.config['MAIL_PORT']           = 587
 app.config['MAIL_USE_TLS']        = True
-app.config['MAIL_USERNAME']       = 'sourabhchhabra35@gmail.com'   # ← your Gmail here
-app.config['MAIL_PASSWORD']       = 'oojezwepzrhvgflg'      # ← Gmail App Password here
-app.config['MAIL_DEFAULT_SENDER'] = 'sourabhchhabra35@gmail.com'   # ← same Gmail here
+app.config['MAIL_USERNAME']       = os.environ.get('MAIL_USERNAME')
+app.config['MAIL_PASSWORD']       = os.environ.get('MAIL_PASSWORD')
+app.config['MAIL_DEFAULT_SENDER'] = os.environ.get('MAIL_USERNAME')
 
-mail = Mail(app)                                             # ← NEW
+mail = Mail(app)
 
 # this is for getting unique user access
 login_manager = LoginManager(app)
@@ -35,12 +39,12 @@ def load_user(user_id):
     return User.query.get(int(user_id))
 
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://root:@localhost/hmdbms_final'
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'mysql://root:@localhost/hmdbms_final')
 db = SQLAlchemy(app)
 
 
 # ============================================================
-#   HELPER: Send booking confirmation email              ← NEW
+#   HELPER: Send booking confirmation email
 # ============================================================
 def send_booking_email(email, name, dept, date_val, time, slot, disease, number):
     try:
@@ -297,7 +301,7 @@ def patient():
         db.session.add(query)
         db.session.commit()
 
-        # ── SEND CONFIRMATION EMAIL ──────────────────────── ← NEW
+
         sent = send_booking_email(email, name, dept, date_val, time, slot, disease, number)
         if sent:
             flash("Booking Confirmed! A confirmation email has been sent to you.", "info")
@@ -522,34 +526,52 @@ def add_medicine():
         return redirect(url_for('medicines'))
     return render_template('add_medicine.html')
 
-
 # ---------- PRESCRIPTION ----------
-
 @app.route('/prescriptions')
 @login_required
 def prescriptions():
-    all_pres = Prescription.query.all()
-    return render_template('prescriptions.html', prescriptions=all_pres)
+    prescriptions = Prescription.query.order_by(
+        Prescription.patient_id, Prescription.pres_id
+    ).all()
+    return render_template('prescriptions.html', prescriptions=prescriptions)
 
 
 @app.route('/prescriptions/add', methods=['POST', 'GET'])
 @login_required
 def add_prescription():
-    patients = Patients.query.all()
-    doctors  = Doctors.query.all()
+    patients       = Patients.query.all()
+    doctors        = Doctors.query.all()
     medicines_list = Medicine.query.all()
     if request.method == "POST":
-        pres = Prescription(
-            patient_id=int(request.form.get('patient_id')),
-            doctor_id=int(request.form.get('doctor_id')),
-            med_id=int(request.form.get('med_id')),
-            dosage=request.form.get('dosage'),
-            duration=request.form.get('duration')
-        )
-        db.session.add(pres)
+        patient_id = int(request.form.get('patient_id'))
+        doctor_id  = int(request.form.get('doctor_id')) 
+        med_ids   = request.form.getlist('med_id[]')
+        dosages   = request.form.getlist('dosage[]')
+        durations = request.form.getlist('duration[]')
+
+        if not med_ids:
+            flash("Please add at least one medicine.", "warning")
+            return render_template('add_prescription.html',
+                                   patients=patients, doctors=doctors, medicines=medicines_list)
+
+        saved = 0
+        for med_id, dosage, duration in zip(med_ids, dosages, durations):
+            if not med_id:
+                continue
+            pres = Prescription(
+                patient_id=patient_id,
+                doctor_id=doctor_id,
+                med_id=int(med_id),
+                dosage=dosage.strip(),
+                duration=duration.strip()
+            )
+            db.session.add(pres)
+            saved += 1
+
         db.session.commit()
-        flash("Prescription added successfully", "success")
+        flash(f"Prescription saved — {saved} medicine(s) added successfully.", "success")
         return redirect(url_for('prescriptions'))
+
     return render_template('add_prescription.html',
                            patients=patients, doctors=doctors, medicines=medicines_list)
 
@@ -644,4 +666,5 @@ def view_bill(bill_id):
 
 # ============================================================
 
-app.run(debug=True)
+if __name__ == '__main__':
+    app.run(debug=True)
